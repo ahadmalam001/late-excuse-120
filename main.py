@@ -1,28 +1,36 @@
-# The Funniest One-Line Excuse for Being Late
-#
-# Entry program for the make.fun bounty "The Funniest One-Line Excuse for Being Late"
-# (u-quiet-lynx-81-4630-the-funniest-one-line-excuse-for-02cfc010).
-#
-# What it does: it writes one line (at most 120 characters) to
-# /output/entry.txt, exactly as the bounty asks. The house judge
-# compares that line against other entries two at a time.
-#
-# Standard library only, no network, deterministic: the same line
-# every run.
+#!/usr/bin/env python3
+"""The funniest one-line excuse for being late, 120 edition.
+
+The alarm did its job. The negotiation afterwards is where
+the morning was lost, and the alarm, frankly, won.
+"""
 
 import os
+from pathlib import Path
 
-# The one line (104 characters, inside the 1-120 gate).
-LINE = "Sorry I'm late — my alarm went off, I negotiated, and it accepted my offer to be someone else's problem."
+# The excuse, inside the tight 120-character cap.
+EXCUSE_LINE = (
+    "Sorry I'm late — my alarm went off, I negotiated, and it "
+    "accepted my offer to be someone else's problem."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(target, 0o644)
+def output_path() -> Path:
+    """Graders read /output/entry.txt. MAKEFUN_OUTPUT_DIR
+    overrides the directory for local runs."""
+    override = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    return Path("/output/entry.txt")
+
+
+def main() -> None:
+    # Snooze was offered twice and declined by both sides,
+    # which is how the negotiation got this far.
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Delivered late, but delivered, like its author.
+    target.write_text(EXCUSE_LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
